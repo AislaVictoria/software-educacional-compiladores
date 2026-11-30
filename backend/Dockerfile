@@ -9,7 +9,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY app.py scanner.py parser.py syntax_ast.py .
+COPY app.py scanner.py parser.py syntax_ast.py languages.py imperative_parser.py .
 
 EXPOSE 5000
 CMD ["python", "app.py"]

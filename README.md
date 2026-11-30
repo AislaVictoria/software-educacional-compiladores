@@ -1,4 +1,31 @@
-﻿# Laboratório de Linguagens
+# CompilerLab V9.2 — versão estável
+
+Laboratório educacional de análise léxica e sintática de subconjuntos de Python, C, JavaScript, Java e Go. O diferencial central é a comparação interativa entre duas a cinco linguagens, com resultados individuais e correspondências léxicas e estruturais.
+
+## Execução atual
+
+Na raiz do projeto, com Docker Desktop iniciado:
+
+```powershell
+docker compose up --build -d
+docker compose ps
+Invoke-RestMethod http://localhost:8081/api/health
+```
+
+Abra http://localhost:8081. Para encerrar: `docker compose down`.
+
+## Documentação atual
+
+- [Comparador](docs/comparador.md)
+- [Gramática e limitações](docs/gramatica.md)
+- [Fluxogramas](docs/fluxograma.md)
+- [Validação V9.2](docs/testes-v9.2.md)
+
+As seções históricas abaixo registram versões anteriores, inclusive a porta 8080. Para a V9.2, use 8081. A análise semântica permanece pendente.
+
+---
+
+# Laboratório de Linguagens
 
 ## Trabalho 1 — Primeira etapa do projeto
 
@@ -632,3 +659,49 @@ utilizando a AST produzida nesta versão.
 Os testes realizados verificam o funcionamento técnico
 do software. Ainda não foi realizada uma avaliação
 formal de aprendizagem com estudantes.
+
+## Diferenciais implementados — Etapa 5
+
+Esta versão amplia o laboratório com uma análise comparável em três linguagens: **Python**, **C (subconjunto)** e **JavaScript (subconjunto)**. O seletor da interface envia o campo `linguagem` para `POST /api/analyze`; quando ele não é enviado, a API preserva a compatibilidade e usa Python.
+
+A interface também oferece uma **linha do tempo pedagógica**. O botão de iniciar, pausar, reiniciar e avançar revela os tokens um a um na tabela e percorre a construção da AST com indicação da etapa atual, contador e controle de velocidade. Os eventos retornados no campo `passos` são ordenados e podem ser reutilizados por outras interfaces.
+
+A AST pode ser observada em três representações: árvore hierárquica expansível, lista por níveis e JSON serializado. Essas representações não afirmam equivalência com a árvore completa de um compilador industrial; elas foram desenhadas para tornar visíveis as relações entre tokens, regras e nós.
+
+### Escopo e limitações
+
+Python mantém o parser descendente recursivo original do projeto. C e JavaScript usam um parser imperativo didático separado, voltado a declarações simples, atribuições, chamadas, literais e expressões com precedência. Comentários de linha e de bloco são reconhecidos de acordo com cada perfil. Construções completas das linguagens, como classes, funções arbitrárias, ponteiros, arrays, módulos e APIs da linguagem, não fazem parte deste subconjunto.
+
+### Validação
+
+A regressão da Etapa 4 e os novos testes podem ser executados com:
+
+```bash
+python3 -m unittest discover -s backend -p 'test*.py' -q
+node --check frontend/app.js
+node --check frontend/app-core.js
+```
+
+No ambiente de desenvolvimento desta entrega, a suíte Python foi executada com sucesso. Docker Compose continua sendo a forma recomendada de executar frontend e backend juntos.
+
+## Etapa 6 — aula guiada e ampliação visual
+
+Além de Python, C e JavaScript, o laboratório passou a oferecer **Java** e **Go** em subconjuntos educativos. Java reconhece declarações simples e chamadas qualificadas como `System.out.println`; Go reconhece declarações simples e chamadas como `fmt.Println`. O objectivo é comparar ideias equivalentes entre sintaxes, não simular compiladores completos.
+
+Na primeira abertura da interface aparece a **Aula guiada**, uma introdução interactiva em cinco momentos: visão geral do compilador, scanner e tokens, precedência e parser, AST e desafio final. O utilizador pode responder à pergunta sobre precedência, receber feedback imediato, avançar, saltar ou reabrir a aula pelo botão “Aula guiada”. A conclusão fica guardada localmente para não interromper visitas posteriores.
+
+O acabamento visual recebeu cartões com elevação, gradientes discretos, microanimações, foco visual para o progresso e um modal responsivo para a aula. A animação respeita o carácter opcional da experiência: a análise continua disponível directamente para utilizadores que já conhecem os conceitos.
+
+## V8 — interface experimental
+Editor local com realce aproximado por linguagem (não é CodeMirror), numeração de linhas, expansão, tema persistente, navegação por seções, grafo radial e arraste, controles simultâneos. O backend e os subconjuntos permanecem os da V7. A animação da AST é uma visualização progressiva, não um registro de eventos internos do parser. Testes locais: 10 Node, 12 estáticos, 39 scanner/parser/gramática; teste Chromium com HTML e scripts injetados para inicialização, seleção de C, tema e expansão. API Flask e Docker não executados neste ambiente.
+
+## V9 — Comparador de linguagens
+
+Abra Comparador no menu lateral, selecione duas a cinco linguagens e escolha um exemplo de estrutura equivalente ou comparação livre. Cada editor envia uma requisição independente ao endpoint existente. Os resultados mostram tokens, diagnósticos, AST hierárquica e resumo quantitativo. Alterações invalidam resultados anteriores. A equivalência é apenas ilustrativa, não semântica. A comparação alinhada de tokens, árvore unificada e animações comparativas serão etapas posteriores. Os editores comparativos são campos de texto simples. O laboratório original permanece disponível.
+
+
+## V9.1 e V9.2 — evolução do comparador
+
+A V9.1 introduziu resultados lado a lado, animações independentes e coletivas, seis representações da AST e seleção do trecho de código. A V9.2 acrescentou alinhamento lexical por tipo e lexema, comparação estrutural por caminho e rótulo de nó e exemplos comparáveis padronizados. A comparação livre reutiliza os exemplos do laboratório e permite editar os códigos. O modo equivalente utiliza exemplos fixos; não verifica equivalência semântica. A versão atual substitui as previsões da seção V9: não há árvore única fundida, mas ASTs comparativas lado a lado.
+
+Validação relatada em 30/11/2026: 74 testes de backend, 10 de frontend e 12 verificações estáticas de interface aprovados, além de 14 verificações manuais da V9.2. Consulte `docs/testes-v9.2.md`.

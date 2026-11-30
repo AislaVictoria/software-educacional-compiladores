@@ -1,4 +1,4 @@
-﻿# Fluxograma do software educacional
+# Fluxograma do software educacional
 
 ## Fluxo de processamento — Etapa 4
 
@@ -68,3 +68,22 @@ O processamento é determinístico e independente de
 serviços externos de inteligência artificial.
 
 A análise semântica será incorporada na Etapa 5.
+
+
+## Fluxo do comparador V9.2
+
+```mermaid
+flowchart TD
+ A[Selecionar duas a cinco linguagens] --> B[Exemplo comparável ou código livre]
+ B --> C[Validar entradas]
+ C --> D[POST /api/analyze por linguagem]
+ D --> E[Scanner e parser conforme perfil]
+ E --> F[Resultados individuais e diagnósticos]
+ F --> G[Resumo quantitativo]
+ F --> H[Alinhamento lexical com referência]
+ F --> I{Duas ou mais ASTs válidas?}
+ I -- Sim --> J[Comparar caminhos e rótulos]
+ I -- Não --> K[Informar indisponibilidade]
+```
+
+As animações apresentam progressivamente resultados já calculados. Alterações nas entradas invalidam os resultados anteriores.

@@ -3,11 +3,9 @@
 from dataclasses import dataclass, asdict
 from typing import Any
 
+from languages import get_language
 
-KEYWORDS = {
-    "and", "else", "False", "if", "in", "is", "None", "not", "or",
-    "print", "return", "True", "while",
-}
+
 
 OPERATORS = (
     "**=", "//=", "+=", "-=", "*=", "/=", "%=", "**", "//",
@@ -42,8 +40,10 @@ class LexicalError:
 class Scanner:
     """Percorre o código caractere a caractere e produz tokens e erros."""
 
-    def __init__(self, source: str):
+    def __init__(self, source: str, language: str = "python"):
         self.source = source
+        self.language = get_language(language)
+        self.language_id = language
         self.length = len(source)
         self.index = 0
         self.line = 1
@@ -75,8 +75,10 @@ class Scanner:
 
             elif character == "\n":
                 self.advance_line()
-            elif character == "#":
-                self.skip_comment()
+            elif self.starts_line_comment:
+                self.skip_line_comment()
+            elif self.starts_block_comment:
+                self.skip_block_comment()
             elif character.isalpha() or character == "_":
                 self.scan_identifier()
             elif character.isdigit():
@@ -128,8 +130,37 @@ class Scanner:
             "Verifique se o trecho faz parte do subconjunto suportado.",
         ))
 
-    def skip_comment(self) -> None:
+    @property
+    def starts_line_comment(self) -> bool:
+        marcador = self.language["comentario_linha"]
+        return bool(marcador and self.source.startswith(marcador, self.index))
+
+    @property
+    def starts_block_comment(self) -> bool:
+        marcador = self.language["comentario_bloco"]
+        return bool(marcador and self.source.startswith(marcador[0], self.index))
+
+    def skip_line_comment(self) -> None:
+        marcador = self.language["comentario_linha"]
+        for _ in marcador:
+            self.advance()
         while not self.at_end and self.current != "\n":
+            self.advance()
+
+    def skip_block_comment(self) -> None:
+        inicio_linha, inicio_coluna = self.line, self.column
+        abertura, fechamento = self.language["comentario_bloco"]
+        for _ in abertura:
+            self.advance()
+        while not self.at_end and not self.source.startswith(fechamento, self.index):
+            if self.current == "\n":
+                self.advance_line()
+            else:
+                self.advance()
+        if self.at_end:
+            self.add_error(self.source, "Comentário de bloco não fechado", inicio_linha, inicio_coluna)
+            return
+        for _ in fechamento:
             self.advance()
 
     def scan_identifier(self) -> None:
@@ -138,7 +169,7 @@ class Scanner:
         while self.current.isalnum() or self.current == "_":
             self.advance()
         lexeme = self.source[start:self.index]
-        token_type = "PALAVRA_RESERVADA" if lexeme in KEYWORDS else "IDENTIFICADOR"
+        token_type = "PALAVRA_RESERVADA" if lexeme in self.language["palavras"] else "IDENTIFICADOR"
         self.add_token(token_type, lexeme, start_line, start_column)
 
     def scan_number(self) -> None:
@@ -220,6 +251,6 @@ class Scanner:
         return False
 
 
-def tokenize(source: str) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    tokens, errors = Scanner(source).scan()
+def tokenize(source: str, language: str = "python") -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    tokens, errors = Scanner(source, language).scan()
     return [token.to_dict() for token in tokens], [error.to_dict() for error in errors]

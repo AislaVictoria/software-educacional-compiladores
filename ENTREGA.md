@@ -194,3 +194,12 @@ compilador: a análise léxica e a análise sintática.
 A próxima etapa será dedicada à análise semântica,
 incluindo a utilização das informações presentes
 na AST para verificar propriedades do programa.
+
+
+# Evolução do software — CompilerLab V9.2
+
+Após o Trabalho 4, foram incorporados perfis léxicos para cinco linguagens, parser imperativo compartilhado, aula guiada, editor com numeração e realce aproximado, temas claro e escuro, animações independentes e seis representações da AST.
+
+O diferencial central é o comparador de duas a cinco linguagens, com exemplos fixos comparáveis ou códigos livres, tabelas e ASTs lado a lado, resumo quantitativo, alinhamento de tokens e comparação de nós por posição estrutural. O usuário pode selecionar tokens e nós para localizar o código correspondente.
+
+A aplicação usa Flask, JavaScript, HTML, CSS e Nginx, com Docker Compose na porta 8081. Os resultados técnicos registrados são 96 testes automatizados aprovados e 14 verificações manuais da V9.2. Não houve comprovação de aprendizagem nem de equivalência semântica. A análise semântica, tabela de símbolos e execução de código permanecem fora da versão atual. Ver `docs/comparador.md` e `docs/testes-v9.2.md`.

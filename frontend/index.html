@@ -3,67 +3,27 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Laboratório de Linguagens | Python</title>
-  <link rel="stylesheet" href="styles.css">
+  <title>Laboratório de Linguagens | Análise passo a passo</title>
+  <link rel="stylesheet" href="styles.css?v=9.1">
 </head>
 <body>
   <header class="topbar">
     <div class="brand-mark" aria-hidden="true">&lt;/&gt;</div>
     <div>
       <p class="eyebrow">Software educacional</p>
-      <h1>Laboratório de Linguagens</h1>
+      <h1>CompilerLab <small>V9.2</small></h1>
     </div>
-<span class="language-badge">Python · Scanner e Parser</span>  </header>
+<button id="theme-toggle" class="secondary-button" type="button">Modo escuro</button><button id="open-tutorial" class="tutorial-trigger" type="button">✦ Aula guiada</button><span id="language-badge" class="language-badge">Python · análise passo a passo</span>  </header>
 
-  <main class="layout">
-
-    <section class="intro-panel">
-      <p class="eyebrow accent">Análise léxica e sintática</p>
-
-      <h2>Entenda como um compilador interpreta seu código.</h2>
-
-      <p>
-        Escreva um pequeno programa em Python ou utilize
-        um dos exemplos disponíveis. Acompanhe o reconhecimento
-        dos tokens pelo scanner e a organização das estruturas
-        pelo analisador sintático.
-      </p>
-
-      <div class="scope-card">
-        <strong>O que faz parte desta versão?</strong>
-        <ul>
-          <li>Variáveis e tipos básicos</li>
-          <li>Operadores aritméticos, relacionais e lógicos</li>
-          <li>Estruturas condicionais if e else</li>
-          <li>Tokens, lexemas e posições</li>
-          <li>Árvore Sintática Abstrata (AST)</li>
-          <li>Precedência e associatividade de operadores</li>
-          <li>Identificação de erros léxicos e sintáticos</li>
-        </ul>
-      </div>
-
-      <div class="scope-card">
-        <strong>Como funciona a análise?</strong>
-        <ol class="analysis-steps">
-          <li>O scanner reconhece os tokens.</li>
-          <li>O parser verifica a estrutura gramatical.</li>
-          <li>A AST representa a organização do código.</li>
-        </ol>
-        <p class="scope-note">
-          Esta versão trabalha com um subconjunto educacional
-          de Python. Nem todas as construções da linguagem
-          são suportadas.
-        </p>
-      </div>
-    </section>
-
+  <nav class="side-nav" aria-label="Navegação"><button id="nav-lab">⌘ Laboratório</button><button id="nav-lesson">◇ Aula guiada</button><button id="nav-results">▤ Resultados</button><button id="nav-compare">⇄ Comparador</button></nav><main class="layout">
 
     <section class="workspace" aria-labelledby="editor-title">
       <div class="workspace-heading">
         <div>
           <p class="eyebrow">Entrada de código</p>
-          <h2 id="editor-title">Seu programa Python</h2>
+          <h2 id="editor-title">Seu programa</h2>
         </div>
+        <label class="example-picker" for="language-select"><span>Linguagem</span><select id="language-select"><option value="python">Python</option><option value="c">C (subconjunto)</option><option value="javascript">JavaScript (subconjunto)</option><option value="java">Java (subconjunto)</option><option value="go">Go (subconjunto)</option></select></label>
         <label class="example-picker" for="example-select">
           <span>Carregar exemplo</span>
           <select id="example-select">
@@ -77,11 +37,11 @@
         </label>
       </div>
 
-      <textarea id="code-input" spellcheck="false" aria-label="Código-fonte em Python" placeholder="# Escreva seu código aqui...">nome = "Olá, estudante!"
-print(nome)</textarea>
+      <div class="editor-shell"><div class="editor-toolbar"><span id="file-name">main.py</span><button id="editor-size" class="secondary-button">Ampliar editor</button></div><div class="editor-body"><pre id="line-numbers" aria-hidden="true"></pre><div class="editor-stack"><pre id="code-colors" aria-hidden="true"></pre><textarea wrap="off" id="code-input" spellcheck="false" aria-label="Código-fonte" placeholder="# Escreva seu código aqui...">nome = "Olá, estudante!"
+print(nome)</textarea></div></div></div>
       <div class="editor-footer">
         <span id="code-info">2 linhas</span>
-        <button id="analyze-button" type="button">Solicitar análise <span aria-hidden="true">→</span></button>
+        <button id="lex-only" class="secondary-button" type="button">Somente tokens</button><button id="ast-only" class="secondary-button" type="button">Somente AST</button><button id="play-both" class="secondary-button" type="button" disabled>▶ Reproduzir ambos</button><button id="analyze-button" type="button">Análise completa <span aria-hidden="true">→</span></button>
       </div>
 
       <div id="result-area" class="result-area" role="status" aria-live="polite">
@@ -91,6 +51,7 @@ print(nome)</textarea>
           <p>Digite ou selecione um código e clique em “Solicitar análise”.</p>
         </div>
       </div>
+      <div class="results-grid"><div class="result-column"><section id="timeline-panel" class="timeline-panel" hidden aria-label="Controles da análise passo a passo"><div class="timeline-heading"><strong id="step-label">Pronto para executar a análise</strong><span id="step-counter">0/0</span></div><div class="timeline-controls"><button id="play-button" type="button">▶ Iniciar</button><button id="step-button" class="secondary-button" type="button">Avançar</button><button id="reset-button" class="secondary-button" type="button">Reiniciar</button><label>Velocidade <select id="speed-select"><option value="1200">0,5×</option><option value="600" selected>1×</option><option value="300">2×</option></select></label></div><div class="progress-track"><span id="progress-bar"></span></div></section>
       <section id="token-panel" class="token-panel" hidden aria-label="Resultado da análise léxica">
         <div class="token-heading">
           <div>
@@ -112,28 +73,43 @@ print(nome)</textarea>
           <ul id="error-list"></ul>
         </div>
       </section>
-      <section id="ast-panel" class="ast-panel" hidden aria-label="Árvore Sintática Abstrata">
+      </div><div class="result-column"><section id="ast-controls" class="timeline-panel" hidden></section><section id="ast-panel" class="ast-panel" hidden aria-label="Árvore Sintática Abstrata">
         <div class="token-heading">
-          <div><p class="eyebrow">Estrutura reconhecida</p><h3>Árvore Sintática Abstrata (AST)</h3></div>
+          <div><p class="eyebrow">Estrutura reconhecida</p><h3>Árvore Sintática Abstrata (AST)</h3></div><label class="example-picker" for="tree-view-select"><span>Visualização</span><select id="tree-view-select"><option value="graph">Grafo vertical</option><option value="horizontal">Grafo horizontal</option><option value="radial">Grafo radial</option><option value="hierarchical">Hierárquica</option><option value="levels">Lista por níveis</option><option value="json">JSON da AST</option></select></label>
           <button id="ast-toggle" class="secondary-button" type="button" aria-expanded="true" aria-controls="ast-tree">Recolher árvore</button>
         </div>
         <p class="learning-note">A AST simplifica a derivação: mantém as construções importantes e mostra como os nós se relacionam. A posição de cada nó indica o trecho de origem no código.</p>
 <p class="ast-help">
-  Clique nos nós com filhos para expandir ou recolher
-  suas estruturas. L indica a linha e C indica a coluna.
+  Clique em um nó para localizar seu trecho no código. Use o botão de expansão para recolher filhos. L indica a linha e C indica a coluna.
 </p>
 
-<div id="ast-tree" class="ast-tree"></div>      </section>
+<div class="graph-tools"><button id="zoom-minus" type="button">−</button><button id="zoom-reset" type="button">100%</button><button id="zoom-plus" type="button">+</button></div><div id="ast-tree" class="ast-tree"></div>      </section>
       <section id="syntax-errors" class="syntax-errors" hidden aria-label="Erros sintáticos">
         <h3>Erros sintáticos</h3>
         <p>Os tokens foram reconhecidos, mas a organização não corresponde à gramática do subconjunto.</p>
         <ul id="syntax-error-list"></ul>
-      </section>
+      </section></div></div>
     </section>
   </main>
+<section id="compare-page" class="layout cmp-page" hidden aria-labelledby="compare-title">
+<div class="cmp-card"><p class="eyebrow">Laboratório comparativo</p><h2 id="compare-title">Comparador de linguagens</h2><p>Compare os resultados léxicos e sintáticos de duas a cinco linguagens (subconjuntos didáticos).</p>
+<fieldset class="cmp-langs"><legend>Linguagens</legend><label><input type="checkbox" value="python" checked> Python</label><label><input type="checkbox" value="c" > C</label><label><input type="checkbox" value="javascript" checked> JavaScript</label><label><input type="checkbox" value="java" > Java</label><label><input type="checkbox" value="go" > Go</label></fieldset><div class="cmp-controls"><label>Modalidade <select id="compare-mode"><option value="equiv">Estrutura equivalente</option><option value="free">Comparação livre</option></select></label><label>Exemplo <select id="compare-example"><option value="0">Variáveis</option><option value="1">Operações aritméticas</option><option value="2">Atualização de variável</option><option value="3">Erro léxico</option><option value="4">Erro sintático</option></select></label></div></div>
+<div id="compare-editors" class="cmp-grid"></div><button id="compare-run" type="button">Comparar linguagens →</button><p id="compare-status" role="status"></p><div id="compare-output"></div></section>
 
   <footer>Laboratório de Linguagens · Construído para aprender como os compiladores funcionam.</footer>
-  <script src="app-core.js"></script>
-  <script src="app.js"></script>
+  <script src="app-core.js?v=9.1" defer></script>
+  <script src="app.js?v=9.1" defer></script>
+<div id="tutorial-overlay" class="tutorial-overlay" hidden>
+  <section class="tutorial-card" role="dialog" aria-modal="true" aria-labelledby="tutorial-title">
+    <div class="tutorial-topline"><span id="tutorial-progress">1 / 5</span><button id="close-tutorial" class="tutorial-close" type="button" aria-label="Fechar aula">×</button></div>
+    <div id="tutorial-icon" class="tutorial-icon">⌘</div>
+    <p id="tutorial-kicker" class="eyebrow accent">Aula 01 · mapa mental</p>
+    <h2 id="tutorial-title">Como um compilador lê um programa?</h2>
+    <p id="tutorial-text">Nesta aula rápida, vai acompanhar o caminho de um código desde os caracteres até à árvore sintáctica.</p>
+    <div id="tutorial-activity" class="tutorial-activity"></div>
+    <div class="tutorial-actions"><button id="tutorial-skip" class="secondary-button" type="button">Saltar aula</button><button id="tutorial-next" type="button">Começar →</button></div>
+  </section>
+</div>
+<script src="compare.js?v=9.2" defer></script>
 </body>
 </html>

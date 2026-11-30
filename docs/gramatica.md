@@ -1,4 +1,4 @@
-﻿# Gramática do subconjunto Python — Etapa 4
+# Gramática do subconjunto Python — Etapa 4
 
 ## 1. Objetivo e escopo
 
@@ -383,3 +383,40 @@ A análise semântica será desenvolvida na Etapa 5.
 A integração opcional com modelos de linguagem não
 foi implementada. O scanner e o parser funcionam
 independentemente de serviços de inteligência artificial.
+
+## Perfis adicionais (Etapa 5)
+
+A seleção de linguagem é feita em `backend/languages.py`. O scanner mantém o mesmo contrato de tokens, mas usa conjuntos de palavras reservadas e marcadores de comentário próprios de cada perfil.
+
+Para C e JavaScript, o parser imperativo reconhece a forma didática:
+
+```text
+programa       -> comando*
+comando        -> declaração | atribuição | chamada | expressão ';'?
+declaração     -> tipo identificador ('=' expressão)? ';'?
+atribuição     -> identificador '=' expressão ';'?
+chamada        -> identificador '(' argumentos? ')' ';'?
+                | 'console' '.' identificador '(' argumentos? ')' ';'?
+expressão      -> primária (operador primária)*
+```
+
+A API devolve ainda `passos`, com eventos de início, reconhecimento de cada token, início do parser, criação dos nós da AST e conclusão.
+
+## Java e Go (Etapa 6)
+
+Java e Go reutilizam o parser imperativo didático, com perfis lexicais próprios. O subconjunto acrescenta tipos básicos e chamadas qualificadas:
+
+```text
+chamada_qualificada -> identificador ('.' identificador)* '(' argumentos? ')' ';'?
+```
+
+Assim, exemplos como `System.out.println(valor)` e `fmt.Println(valor)` podem ser acompanhados na tabela de tokens e na AST. Pacotes, classes, funções completas, generics, interfaces, ponteiros e demais construções avançadas ficam explicitamente fora do escopo.
+
+
+## Atualização V9.2 — delimitação dos perfis
+
+Python utiliza o parser próprio descrito acima. C, JavaScript, Java e Go compartilham `ImperativeParser`, com perfis lexicais definidos em `languages.py`. A gramática apresentada para esses perfis é descritiva, não uma especificação completa ou estrita de cada linguagem.
+
+O parser compartilhado reconhece declarações com tipos de um conjunto comum, inicialização opcional, atribuições, chamadas simples e qualificadas, expressões e agrupamentos. O ponto e vírgula é opcional nesse parser. A precedência crescente é `||`, `&&`, comparações, `+ -`, `* / %`; operadores binários são associativos à esquerda. O reconhecimento de palavras reservadas não implica suporte a todas as construções associadas. O parser é permissivo e não valida integralmente regras específicas de cada linguagem, incluindo tipos, declarações, escopo e terminadores obrigatórios. Alguns nomes de funções usuais são classificados como palavras reservadas pelo perfil didático; isso não equivale à classificação oficial. Literais nulos no parser compartilhado são atualmente classificados no nó `LITERAL_BOOLEANO`.
+
+Exemplos de declarações reconhecidas: Python `x = 10`, C `int x = 10;`, JavaScript `let x = 10;`, Java `int x = 10;`, Go `var x = 10`. Os quatro últimos são fragmentos didáticos, não programas completos necessariamente compiláveis. A análise semântica ainda não foi implementada.
